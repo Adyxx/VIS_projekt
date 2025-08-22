@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Zoo Management</title>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f4f4f4;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding-top: 30px;
+            padding-left: 10%;
+            padding-right: 10%;
+        }
+
+        h1 {
+            font-size: 32px;
+            color: #333;
+            margin-bottom: 20px;
+        }
+
+        h2, h3 {
+            font-size: 24px;
+            color: #333;
+            margin-top: 20px;
+            margin-bottom: 10px;
+        }
+
+        .message, .error {
+            padding: 10px;
+            border-radius: 5px;
+            width: 60%;
+            margin-bottom: 20px;
+        }
+
+        .message {
+            background-color: #d4edda;
+            color: #155724;
+        }
+
+        .error {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+
+        form, table {
+            width: 80%;
+            margin: 20px 0;
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        form {
+            flex: 1;
+            min-width: 40%;
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        form:nth-child(2) {
+            align-self: stretch;
+        }
+        .form-row {
+            display: flex;
+            justify-content: space-between;
+            width: 100%;
+            gap: 20px;
+        }
+
+        table {
+            border-collapse: collapse;
+            width: 100%;
+        }
+
+        th, td {
+            padding: 10px;
+            border: 1px solid #ddd;
+            text-align: left;
+        }
+
+        th {
+            background-color: #f2f2f2;
+        }
+
+        label {
+            font-size: 14px;
+            color: #555;
+            margin-bottom: 5px;
+            display: block;
+        }
+
+        input, select, button {
+            width: 100%;
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 4px;
+            border: 1px solid #ccc;
+            font-size: 14px;
+        }
+
+        button {
+            background-color: #4CAF50;
+            color: white;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        button:hover {
+            background-color: #45a049;
+        }
+
+        button.delete {
+            background-color: red;
+            color: white;
+            cursor: pointer;
+        }
+
+        button.delete:hover {
+            background-color: darkred;
+        }
+
+        a {
+            color: #007bff;
+            text-decoration: none;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        .form-container {
+            display: flex;
+            justify-content: space-between;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .form-container form {
+            width: 48%;
+        }
+
+        .table-container {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        .assignForm {
+            display: inline-block;
+            margin-bottom: 10px;
+        }
+
+        .assignForm select, .assignForm button {
+            width: auto;
+            margin-right: 5px;
+        }
+    </style>
+</head>
+<body>
+
+<h1>Zoo Management</h1>
+
+<div th:if="${message}" class="message">
+    <p th:text="${message}"></p>
+</div>
+<div th:if="${error}" class="error">
+    <p th:text="${error}"></p>
+</div>
+
+<h2>Animals</h2>
+<div class="table-container">
+    <table>
+        <thead>
+        <tr>
+            <th>ID</th>
+            <th>Species</th>
+            <th>Current Zoo Area</th>
+            <th>Assign to Zoo Area</th>
+            <th>Actions</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="animal : ${animals}">
+            <td th:text="${animal.id}"></td>
+            <td th:text="${animal.species}"></td>
+            <td th:text="${animal.area != null ? animal.area.areaName : 'No area assigned'}"></td>
+            <td>
+                <form th:id="'assignForm-[[${animal.id}]]'" method="post" class="assignForm">
+                    <select name="areaId">
+                        <option value="">Select Zoo Area</option>
+                        <option th:each="area : ${zooAreas}" th:value="${area.id}" th:text="${area.areaName}"></option>
+                    </select>
+                    <button type="submit">Assign</button>
+                </form>
+            </td>
+            <td>
+                <form th:action="@{/management/deleteAnimal/{id}(id=${animal.id})}" method="post" style="display: inline;">
+                    <button type="submit" class="delete">-</button>
+                </form>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+
+<h2>Zoo Areas</h2>
+<div class="table-container">
+    <table>
+        <thead>
+        <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Capacity</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="area : ${zooAreas}">
+            <td th:text="${area.id}"></td>
+            <td th:text="${area.areaName}"></td>
+            <td th:text="${area.capacity}"></td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+
+<div class="form-row">
+    <form action="/management/addAnimal" method="post">
+        <h3>Add New Animal</h3>
+        <label for="animalName">Name:</label>
+        <input type="text" id="animalName" name="name" required placeholder="Enter animal name" />
+
+        <label for="animalAge">Age:</label>
+        <input type="number" id="animalAge" name="age" required placeholder="Enter animal age" />
+
+        <label for="animalGender">Gender:</label>
+        <select id="animalGender" name="gender" required>
+            <option value="male">Male</option>
+            <option value="female">Female</option>
+        </select>
+
+        <label for="animalSpecies">Species:</label>
+        <input type="text" id="animalSpecies" name="species" required placeholder="Enter animal species" />
+
+        <label for="animalHealth">Health State:</label>
+        <input type="text" id="animalHealth" name="healthState" required placeholder="Enter animal health state" />
+
+        <label for="animalArea">Select Area:</label>
+        <select name="areaId" id="animalArea" required>
+            <option value="">Select Zoo Area</option>
+            <option th:each="area : ${zooAreas}" th:value="${area.id}" th:text="${area.areaName}"></option>
+        </select>
+
+        <button type="submit">Add Animal</button>
+    </form>
+
+    <form action="/management/addZooArea" method="post">
+        <h3>Add New Zoo Area</h3>
+        <label for="areaName">Area Name:</label>
+        <input type="text" id="areaName" name="areaName" required placeholder="Enter zoo area name" />
+
+        <label for="areaCapacity">Capacity:</label>
+        <input type="number" id="areaCapacity" name="capacity" required placeholder="Enter area capacity" />
+
+        <button type="submit">Add Zoo Area</button>
+    </form>
+</div>
+<h3>Export Data</h3>
+<form action="/management/export" method="get">
+    <label for="fileName">File Name:</label>
+    <input type="text" name="fileName" required placeholder="Enter file name" />
+
+    <label for="fileFormat">Select Format:</label>
+    <select name="fileFormat" required>
+        <option value="csv">CSV</option>
+        <option value="txt">TXT</option>
+    </select>
+
+    <button type="submit">Export</button>
+</form>
+
+<hr>
+<h2>Event Planning</h2>
+
+<h3>Create a New Event</h3>
+<form th:action="@{/management/createEvent}" method="post">
+    <label for="eventTimeFrom">Event Start Time:</label>
+    <input type="datetime-local" name="eventTimeFrom" required>
+
+    <label for="eventTimeTo">Event End Time:</label>
+    <input type="datetime-local" name="eventTimeTo" required>
+
+    <label for="description">Event Description:</label>
+    <input type="text" name="description" required>
+
+    <label for="eventType">Event Type:</label>
+    <select name="eventType" required>
+        <option value="FEEDING">Feeding</option>
+        <option value="VET_CHECK">Veterinary Check</option>
+    </select>
+
+    <button type="submit">Create Event</button>
+</form>
+
+<h3>Upcoming Events</h3>
+<div class="table-container">
+    <table>
+        <thead>
+        <tr>
+            <th>Event ID</th>
+            <th>Type</th>
+            <th>Description</th>
+            <th>Start Time</th>
+            <th>End Time</th>
+            <th>Assigned Animals</th>
+            <th>Assigned Employees</th>
+            <th>Actions</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="event : ${events}">
+            <td th:text="${event.eventId}"></td>
+            <td th:text="${event.eventType}"></td>
+            <td th:text="${event.description}"></td>
+            <td th:text="${event.eventTimeFrom}"></td>
+            <td th:text="${event.eventTimeTo}"></td>
+            <td>
+                <ul>
+                    <li th:each="animal : ${event.animals}" th:text="${animal.name}"></li>
+                </ul>
+            </td>
+            <td>
+                <ul>
+                    <li th:each="employee : ${event.employees}" th:text="${employee.person.firstName}"></li>
+                </ul>
+            </td>
+            <td>
+                <form th:action="@{/management/assignAnimalToEvent/{eventId}(eventId=${event.eventId})}" method="post">
+                    <select name="animalId" required>
+                        <option th:each="animal : ${animals}" th:value="${animal.animalId}" th:text="${animal.name}"></option>
+                    </select>
+                    <button type="submit">Assign Animal</button>
+                </form>
+
+                <form th:action="@{/management/assignEmployeeToEvent/{eventId}(eventId=${event.eventId})}" method="post">
+                    <select name="employeeId" required>
+                        <option th:each="employee : ${employees}" th:value="${employee.employeeId}" th:text="${employee.person.firstName}"></option>
+                    </select>
+                    <button type="submit">Assign Employee</button>
+                </form>
+
+                <form th:action="@{/management/deleteEvent/{eventId}(eventId=${event.eventId})}" method="post">
+                    <button type="submit" class="delete">Delete</button>
+                </form>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+
+<hr>
+<h2>Visitor Statistics</h2>
+
+<div class="table-container">
+    <table>
+        <thead>
+        <tr>
+            <th>Date</th>
+            <th>Visitors Count</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="visitorStat : ${visitorStats}">
+            <td th:text="${#temporals.format(visitorStat['date'], 'dd.MM.yyyy')}"></td>
+            <td th:text="${visitorStat['count']}"></td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+
+<script>
+    $(document).ready(function() {
+        $('.assignForm').submit(function(e) {
+            e.preventDefault();
+            var form = $(this);
+            var animalId = form.closest('tr').find('td:first').text();
+            var areaId = form.find('select[name="areaId"]').val();
+
+            if (!areaId) {
+                alert("Please select a Zoo Area.");
+                return;
+            }
+
+            $.ajax({
+                url: '/management/assign/' + animalId + '/' + areaId,
+                method: 'GET',
+                success: function(response) {
+                    location.reload();
+                },
+                error: function(xhr, status, error) {
+                    alert("There was an error assigning the animal: " + error);
+                }
+            });
+        });
+    });
+</script>
+
+</body>
+</html>

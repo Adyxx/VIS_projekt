@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Animals</title>
+</head>
+<body>
+<h1>Animals</h1>
+<ul>
+    <li th:each="animal : ${animals}">
+        <a th:href="@{/animals/{id}(id=${animal.animalId})}" th:text="${animal.name}"></a>
+    </li>
+</ul>
+</body>
+</html>

@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Animal Details</title>
+</head>
+<body>
+<h1 th:text="${animal.name}">Animal Name</h1>
+<p>Species: <span th:text="${animal.species}"></span></p>
+<p>Age: <span th:text="${animal.age}"></span></p>
+<p>Gender: <span th:text="${animal.gender}"></span></p>
+<p>Health: <span th:text="${animal.healthState}"></span></p>
+</body>
+</html>
